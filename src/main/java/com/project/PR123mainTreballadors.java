@@ -59,32 +59,75 @@ public class PR123mainTreballadors {
     // Mètode per mostrar els treballadors llegint el fitxer CSV
     public void mostrarTreballadors() throws IOFitxerExcepcio {
         // *************** CODI PRÀCTICA **********************/
+        List<String> treballadorsCSV = llegirFitxerCSV();
+        System.out.println("\n=== Llista de Treballadors ===");
+        UtilsCSV.llistar(treballadorsCSV);
     }
 
     // Mètode per modificar un treballador (interactiu)
     public void modificarTreballadorInteractiu() throws IOFitxerExcepcio {
-        // Demanar l'ID del treballador
+        List<String> treballadorsCSV = llegirFitxerCSV();
+        
+        // id del treballador
         System.out.print("\nIntrodueix l'ID del treballador que vols modificar: ");
         String id = scanner.nextLine();
 
-        // Demanar quina dada vols modificar
+        // quina dada es modificara
         System.out.print("Quina dada vols modificar (Nom, Cognom, Departament, Salari)? ");
         String columna = scanner.nextLine();
 
-        // Demanar el nou valor
+        // nou valor
         System.out.print("Introdueix el nou valor per a " + columna + ": ");
         String nouValor = scanner.nextLine();
 
-        // Modificar treballador
-        modificarTreballador(id, columna, nouValor);
+        // obtindre el numero de línia del treballador amb el ID especificat
+        int numLinia = UtilsCSV.obtenirNumLinia(treballadorsCSV, "Id", id);
+        
+        if (numLinia == -1) {
+            throw new IOFitxerExcepcio("No s'ha trobat cap treballador amb l'ID: " + id);
+        }
+        
+        UtilsCSV.actualitzarLinia(treballadorsCSV, numLinia, columna, nouValor);
+        
+        // Mostrem la taula amb les modificacions
+        System.out.println("\n=== Treballadors amb modificacions ===");
+        UtilsCSV.llistar(treballadorsCSV);
+        
+        // proposem guardar canvis
+        System.out.print("\nVols guardar els canvis al fitxer? (s/n): ");
+        String resposta = scanner.nextLine().trim().toLowerCase();
+        
+        if (resposta.equals("s") || resposta.equals("si") || resposta.equals("sí")) {
+            escriureFitxerCSV(treballadorsCSV);
+            System.out.println("Canvis guardats correctament.");
+        } else {
+            System.out.println("Canvis no guardats.");
+        }
     }
 
     // Mètode que modifica treballador (per a tests i usuaris) llegint i escrivint sobre disc
     public void modificarTreballador(String id, String columna, String nouValor) throws IOFitxerExcepcio {
         // *************** CODI PRÀCTICA **********************/
+        // llegir el csv
+        List<String> treballadorsCSV = llegirFitxerCSV();
+        
+        int numLinia = UtilsCSV.obtenirNumLinia(treballadorsCSV, "Id", id);
+        
+        if (numLinia == -1) {
+            throw new IOFitxerExcepcio("No s'ha trobat cap treballador amb l'ID: " + id);
+        }
+        
+        // actualitzar la linia amb el nou valor
+        UtilsCSV.actualitzarLinia(treballadorsCSV, numLinia, columna, nouValor);
+        
+        // Mostrar la taula amb les modificacions
+        System.out.println("\n=== Treballadors amb modificacions ===");
+        UtilsCSV.llistar(treballadorsCSV);
+        
+        escriureFitxerCSV(treballadorsCSV);
+        System.out.println("Canvis guardats correctament.");
     }
 
-    // Encapsulació de llegir el fitxer CSV
     private List<String> llegirFitxerCSV() throws IOFitxerExcepcio {
         List<String> treballadorsCSV = UtilsCSV.llegir(filePath);
         if (treballadorsCSV == null) {
@@ -93,7 +136,7 @@ public class PR123mainTreballadors {
         return treballadorsCSV;
     }
 
-    // Encapsulació d'escriure el fitxer CSV
+    // escriure el fitxer CSV
     private void escriureFitxerCSV(List<String> treballadorsCSV) throws IOFitxerExcepcio {
         try {
             UtilsCSV.escriure(filePath, treballadorsCSV);
@@ -102,7 +145,6 @@ public class PR123mainTreballadors {
         }
     }
 
-    // Mètode main
     public static void main(String[] args) {
         PR123mainTreballadors programa = new PR123mainTreballadors();
         programa.iniciar();
